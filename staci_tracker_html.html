@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Staci Task Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, sans-serif; background: #f4f5f7; padding: 24px; }
+  h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+  .subtitle { font-size: 13px; color: #666; margin-top: 4px; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .btn-group { display: flex; gap: 10px; }
+  button { cursor: pointer; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 7px 14px; }
+  .btn-toggle { background: #f0f0f0; border: 1px solid #ddd; color: #444; }
+  .btn-export { background: #4CAF50; color: #fff; }
+  .btn-add { background: transparent; border: 2px dashed #bbb; color: #666; font-size: 14px; width: 100%; margin-top: 14px; padding: 10px; border-radius: 8px; }
+  .btn-add:hover { background: #f0f0f0; }
+  .pills { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .pill { padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid; }
+  .pill-pending   { background: #FFF3CD; color: #856404; border-color: #FFEAA7; }
+  .pill-inprogress{ background: #CCE5FF; color: #004085; border-color: #99CAFF; }
+  .pill-done      { background: #D4EDDA; color: #155724; border-color: #A8D5B5; }
+  .table-wrap { overflow-x: auto; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 1px solid #e8e8e8; background: #fff; }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  thead tr { background: #1a1a2e; color: #fff; }
+  th { padding: 12px 14px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  tbody tr { border-bottom: 1px solid #eee; }
+  td { padding: 10px 14px; }
+  input, select { width: 100%; padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; font-size: 13px; color: #333; outline: none; font-family: inherit; }
+  .del-btn { background: none; border: none; color: #ccc; font-size: 18px; cursor: pointer; padding: 0 6px; }
+  .del-btn:hover { color: #e55; }
+  select.status-pending    { background: #FFF3CD; color: #856404; border-color: #FFEAA7; font-weight: 600; }
+  select.status-inprogress { background: #CCE5FF; color: #004085; border-color: #99CAFF; font-weight: 600; }
+  select.status-done       { background: #D4EDDA; color: #155724; border-color: #A8D5B5; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>📋 Staci Task Tracker</h1>
+    <p class="subtitle">Managers fill in tasks — Staci handles them from here</p>
+  </div>
+  <div class="btn-group">
+    <button class="btn-toggle" onclick="toggleDone()">Hide Done</button>
+    <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+</div>
+
+<div class="pills">
+  <div class="pill pill-pending">Pending: <span id="cnt-pending">0</span></div>
+  <div class="pill pill-inprogress">In Progress: <span id="cnt-inprogress">0</span></div>
+  <div class="pill pill-done">Done: <span id="cnt-done">0</span></div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Account ID</th>
+        <th>Sales Rep Name Change</th>
+        <th>Promo</th>
+        <th>Notes / Comments</th>
+        <th>Submitted By</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="task-body"></tbody>
+  </table>
+</div>
+
+<button class="btn-add" onclick="addRow()">+ Add Task</button>
+
+<script>
+  let showDone = true;
+  let rowId = 0;
+
+  function addRow() {
+    const tbody = doc
